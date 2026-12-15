@@ -37,6 +37,15 @@ for (const file of files) {
         ok(enables === 1 && disables === 1, `${name}: exports enable() and disable()`);
 }
 
+// GNOME 51 BoxPointer stores Clutter action objects, not booleans. Replacing them breaks native open/close.
+const menus = read(GLib.build_filenamev([root, 'components', 'menus.js']));
+ok(!/\b(?:box|this)\._mute(?:Input|Keys)\s*=/.test(menus),
+    'menus: preserve BoxPointer input and key controller objects');
+for (const controller of ['_muteInput', '_muteKeys']) {
+    ok(menus.includes(`${controller}.enabled = true`) && menus.includes(`${controller}.enabled = false`),
+        `menus: toggle ${controller}.enabled`);
+}
+
 const meta = JSON.parse(read(GLib.build_filenamev([root, 'metadata.json'])));
 ok(meta.uuid === 'm3e-motion@maximeallanic.github.io', 'metadata: uuid');
 ok(JSON.stringify(meta['shell-version']) === '["51"]', 'metadata: shell-version');

@@ -73,18 +73,18 @@ function pivot(box) {
 function openShade(box, onComplete) {
     box.remove_all_transitions();
     stopTracked(box);
-    box._muteKeys = false;
+    box._muteKeys.enabled = false;
     box.show();
     box.set({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1});
     shadeOf(box).open(() => {
-        box._muteInput = false;
+        box._muteInput.enabled = false;
         onComplete?.();
     });
 }
 
 function closeShade(box, onComplete) {
-    box._muteInput = true;
-    box._muteKeys = true;
+    box._muteInput.enabled = true;
+    box._muteKeys.enabled = true;
     box.remove_all_transitions();
     stopTracked(box);
     const shade = shadeOf(box);
@@ -112,7 +112,7 @@ function openBox(original) {
         }
         this.remove_all_transitions();
         stopTracked(this);
-        this._muteKeys = false;
+        this._muteKeys.enabled = false;
         // An interrupted closing restarts from the displayed opacity; otherwise start invisible and reduced.
         const takeOver = this.visible && this.opacity > 0;
         this.show();
@@ -128,7 +128,7 @@ function openBox(original) {
         const fade = animate(this, {opacity: 255}, {
             spring: 'FastEffects',
             onDone: () => {
-                this._muteInput = false;
+                this._muteInput.enabled = false;
                 onComplete?.();
             },
         });
@@ -152,8 +152,8 @@ function closeBox(original) {
             original.call(this, flags, onComplete);
             return;
         }
-        this._muteInput = true;
-        this._muteKeys = true;
+        this._muteInput.enabled = true;
+        this._muteKeys.enabled = true;
         this.remove_all_transitions();
         // The scale of a running opening continues; only the opacity changes target.
         const fade = animate(this, {opacity: 0}, {
